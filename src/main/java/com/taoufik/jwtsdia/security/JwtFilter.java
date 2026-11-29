@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -30,27 +31,40 @@ public class JwtFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-    String authorization = request.getHeader("Authorization");
-    if(authorization == null || !authorization.startsWith("Bearer ")) {
-        filterChain.doFilter(request, response);
-    }
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain) throws ServletException, IOException {
 
+        String authorization = request.getHeader("Authorization");
 
-    try{
-        if(authorization != null && authorization.startsWith("Bearer ")) {
-        String token = authorization.substring(7);
-        String userName = jwtService.extractUsername(token);
-        if(userName == null && SecurityContextHolder.getContext().getAuthentication() == null) {
-        UserDetails user =    customerUserDetailService.loadUserByUsername(userName);
-        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
-        SecurityContextHolder.getContext().setAuthentication(authentication);}
-    }} catch (Exception e){
-            System.out.println(e);
+        if (authorization == null || !authorization.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
+            return;
         }
+
+        String token = authorization.substring(7);
+
+        try {
+            String userName = jwtService.extractUsername(token);
+
+            if (userName != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                UserDetails user = customerUserDetailService.loadUserByUsername(userName);
+
+                if (jwtService.isTokenValid(token, user)) {
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                    authentication.setDetails(
+                            new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                }
+            }
+        } catch (Exception e) {
+            logger.warn("JWT authentication failed: " + e.getMessage());
+            SecurityContextHolder.clearContext();
+        }
+
         filterChain.doFilter(request, response);
     }
-
 
 
 }
