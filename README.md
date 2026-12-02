@@ -101,3 +101,31 @@ curl http://localhost:8080/api/profile \
 
 > Adaptez les chemins des endpoints et les utilisateurs de démonstration ci-dessus à ceux définis dans vos contrôleurs et dans `SecurityConfig`.
 
+
+---
+
+## Captures d'écran
+
+### Backend — Tests avec Postman
+
+**Inscription — `POST /auth/register`**
+
+![Inscription Postman](https://raw.githubusercontent.com/Taoufik-KEHAL/JWT-Spring-Security/main/docs/screenshots/Test%20Postman%20register.png)
+
+**Connexion — `POST /auth/login`**
+
+![Connexion Postman](https://raw.githubusercontent.com/Taoufik-KEHAL/JWT-Spring-Security/main/docs/screenshots/Test%20Postman%20Login.png)
+
+**Accès à l'API sécurisée avec le token — `GET /api/profile`**
+
+![Accès API sécurisée avec token](https://raw.githubusercontent.com/Taoufik-KEHAL/JWT-Spring-Security/main/docs/screenshots/Test%20Postman%20avec%20token%20acces%20api%20securisee.png)
+
+### Frontend — React
+
+**Inscription**
+
+![Inscription frontend](https://raw.githubusercontent.com/Taoufik-KEHAL/JWT-Spring-Security/main/docs/screenshots/Test%20frontend%20register.png)
+
+**Page Profil après connexion**
+
+![Page Profil après connexion](https://raw.githubusercontent.com/Taoufik-KEHAL/JWT-Spring-Security/main/docs/screenshots/Test%20page%20Profil%20apres%20connexion.png)
